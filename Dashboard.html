@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CASCADE Plus — Head Office Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --green: #047857;
+      --green-dark: #065f46;
+      --green-soft: #ecfdf5;
+      --teal: #0e7490;
+      --teal-soft: #e0f7fa;
+      --ink: #17212f;
+      --muted: #667085;
+      --line: #d9e0e8;
+      --soft: #f8faf9;
+      --app-bg: #f1f5f3;
+      --panel: #ffffff;
+      --amber: #b7791f;
+      --amber-soft: #fff7e8;
+      --red: #c24132;
+      --red-soft: #fff1f0;
+      --shadow: 0 2px 10px rgba(23,33,47,0.06);
+      --shadow-md: 0 6px 20px rgba(23,33,47,0.11);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { min-width: 320px; color: var(--ink); background: var(--app-bg); font-family: "Segoe UI", Arial, sans-serif; line-height: 1.4; }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 18px;
+      color: #fff;
+      background: #111827;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      position: sticky; top: 0; z-index: 200;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: white;
+      box-shadow: 0 2px 6px rgba(16,185,129,0.3);
+    }
+
+    .brand-tagline { display: flex; flex-direction: column; gap: 1px; }
+    .brand-title { font-size: 15px; font-weight: 800; color: #d1fae5; letter-spacing: -0.3px; line-height: 1; }
+    .brand-sub { font-size: 10px; color: #9ca3af; font-weight: 500; letter-spacing: 0.02em; }
+
+    /* Global Search */
+    .global-search-wrap {
+      flex: 1;
+      max-width: 520px;
+      position: relative;
+    }
+
+    .global-search-box {
+      width: 100%;
+      height: 36px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 0 38px 0 36px;
+      color: #f3f4f6;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: all 150ms ease;
+    }
+
+    .global-search-box:focus {
+      background: #111827;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.18);
+    }
+
+    .global-search-box::placeholder { color: #6b7280; font-size: 12px; }
+
+    .search-icon-left {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: #6b7280; pointer-events: none;
+    }
+
+    .search-kbd-hint {
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      font-size: 10px; font-weight: 700; color: #9ca3af; background: #374151;
+      padding: 2px 5px; border-radius: 4px; pointer-events: none; border: 1px solid #4b5563;
+    }
+
+    /* Global Search Dropdown */
+    .search-results-dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.22); color: var(--ink);
+      z-index: 1000; overflow: hidden; animation: fadeIn 0.12s ease;
+    }
+
+    .search-section-title {
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); padding: 8px 14px 4px; background: var(--soft);
+    }
+
+    .search-result-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 14px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--line);
+      transition: background 120ms;
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--green-soft); color: var(--green-dark); }
+    .search-item-main { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .search-item-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #e5e7eb; color: var(--muted); font-weight: 700; }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    }
+
+    /* Last Updated Pill */
+    .last-updated-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 11px; font-weight: 700; color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .last-updated-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 2px rgba(16,185,129,0.3);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16,185,129,0.3); }
+      50%       { box-shadow: 0 0 0 5px rgba(16,185,129,0.1); }
+    }
+
+    .topbar-icon-btn {
+      background: #1f2937; border: 1px solid #374151; border-radius: 7px;
+      width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+      color: #9ca3af; cursor: pointer; transition: all 140ms;
+    }
+    .topbar-icon-btn:hover { color: #d1fae5; border-color: rgba(52,211,153,0.42); background: rgba(16,185,129,0.12); }
+
+    .notif-bell-wrap { position: relative; }
+    .notif-badge {
+      position: absolute; top: -3px; right: -3px;
+      background: #ef4444; color: #fff; font-size: 9px; font-weight: 800;
+      min-width: 15px; height: 15px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 3px; border: 2px solid #111827;
+    }
+
+    .notif-dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      width: 350px; max-width: 90vw; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.22); z-index: 1000;
+      display: flex; flex-direction: column; overflow: hidden; animation: fadeIn 0.15s ease;
+    }
+
+    .notif-header {
+      padding: 10px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; background: var(--soft);
+    }
+    .notif-header h3 { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .notif-mark-read { font-size: 11px; color: var(--teal); background: none; border: none; font-weight: 600; cursor: pointer; }
+
+    .notif-list { max-height: 280px; overflow-y: auto; }
+    .notif-item { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; cursor: pointer; transition: background 120ms; }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover { background: var(--soft); }
+    .notif-item.unread { background: #f0fdf4; }
+    .notif-icon { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .notif-icon.alert { background: var(--red-soft); color: var(--red); }
+    .notif-icon.info  { background: var(--teal-soft); color: var(--teal); }
+    .notif-icon.ok    { background: var(--green-soft); color: var(--green); }
+    .notif-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .notif-sub   { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    /* Profile Dropdown */
+    .profile-wrap { position: relative; }
+    .profile-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: #1f2937; border: 1px solid #374151; border-radius: 7px;
+      padding: 4px 10px 4px 5px; cursor: pointer; color: #d1d5db; font-family: inherit;
+      transition: border-color 150ms;
+    }
+    .profile-btn:hover { border-color: rgba(52,211,153,0.42); }
+    .profile-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg,#10b981,#047857);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: white;
+    }
+    .profile-info { text-align: left; }
+    .profile-name { font-size: 11px; font-weight: 700; color: #f3f4f6; line-height: 1.1; }
+    .profile-role { font-size: 9px; color: #6ee7b7; font-weight: 600; line-height: 1.1; }
+    .profile-arrow { color: #6b7280; font-size: 10px; margin-left: 2px; }
+
+    .profile-dropdown {
+      position: absolute; top: calc(100% + 6px); right: 0; width: 190px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.18); z-index: 1000; overflow: hidden; animation: fadeIn 0.15s ease;
+    }
+    .profile-dropdown-header { padding: 10px 12px; background: var(--soft); border-bottom: 1px solid var(--line); }
+    .profile-dropdown-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .profile-dropdown-role { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .profile-menu-item {
+      display: flex; align-items: center; gap: 9px; padding: 9px 12px; font-size: 12px;
+      color: var(--ink); cursor: pointer; transition: background 120ms; font-family: inherit;
+      background: none; border: none; width: 100%; text-align: left; font-weight: 500;
+    }
+    .profile-menu-item:hover { background: var(--soft); }
+    .profile-menu-item.danger { color: var(--red); }
+    .profile-menu-item.danger:hover { background: var(--red-soft); }
+    .profile-divider { height: 1px; background: var(--line); }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main {
+      padding: 16px 24px 20px;
+      display: flex; flex-direction: column; gap: 16px;
+      max-width: 1460px; margin: 0 auto;
+    }
+
+    /* Sub-header Bar (Compact) */
+    .dash-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: -4px;
+    }
+    .dash-heading-wrap h1 { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; }
+    .dash-heading-wrap p { font-size: 12px; color: var(--muted); }
+
+    .dash-header-actions {
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* ===== KPI CARDS (4 Cards) ===== */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow);
+      position: relative; overflow: hidden; transition: all 140ms ease;
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .kpi-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-accent, var(--green)); border-radius: 12px 12px 0 0;
+    }
+    .kpi-card::after {
+      content: ''; position: absolute; top: -20px; right: -20px; width: 75px; height: 75px;
+      border-radius: 50%; background: var(--card-shape-color, rgba(4,120,87,0.06)); pointer-events: none;
+    }
+
+    .kpi-card.c-teal  { --card-accent: var(--teal);  --card-shape-color: rgba(14,116,144,0.06); }
+    .kpi-card.c-amber { --card-accent: var(--amber); --card-shape-color: rgba(183,121,31,0.06); }
+    .kpi-card.c-green { --card-accent: var(--green); --card-shape-color: rgba(4,120,87,0.06); }
+
+    .kpi-top-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .kpi-icon-wrap {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kpi-icon-wrap.green { background: var(--green-soft); }
+    .kpi-icon-wrap.teal  { background: var(--teal-soft); }
+    .kpi-icon-wrap.amber { background: var(--amber-soft); }
+
+    .kpi-icon-wrap svg { width: 25px; height: 25px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .kpi-icon-wrap.green svg { stroke: var(--green); }
+    .kpi-icon-wrap.teal  svg { stroke: var(--teal); }
+    .kpi-icon-wrap.amber svg { stroke: var(--amber); }
+
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; line-height: 1.1; }
+    .kpi-sub   { display: none; }
+
+    .kpi-delta {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; margin-top: 6px;
+      padding: 2px 7px; border-radius: 99px;
+    }
+    .kpi-delta.up   { background: var(--green-soft); color: var(--green); }
+    .kpi-delta.down { background: var(--red-soft);   color: var(--red); }
+    .kpi-delta.warn { background: var(--amber-soft);  color: var(--amber); }
+
+    /* ===== FINANCIAL OVERVIEW STRIP ===== */
+    .fin-section-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .fin-hdr { display: flex; align-items: center; justify-content: space-between; }
+    .fin-hdr-title { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+
+    .fin-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .fin-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      padding: 13px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+      transition: all 120ms ease;
+    }
+    .fin-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+    .fin-card::after {
+      content: ''; position: absolute; bottom: 0; right: 0; width: 45px; height: 45px;
+      background: var(--fin-shape, rgba(4,120,87,0.05)); clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+    .fin-card.fc-ytd  { --fin-shape: rgba(14,116,144,0.07); }
+    .fin-card.fc-lytd { --fin-shape: rgba(183,121,31,0.07); }
+    .fin-card.fc-yoy  { --fin-shape: rgba(4,120,87,0.07); }
+
+    .fin-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+    .fin-badge-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 4px; }
+    .fin-badge-tag.mtd  { background: var(--green-soft); color: var(--green-dark); }
+    .fin-badge-tag.ytd  { background: var(--teal-soft);  color: var(--teal); }
+    .fin-badge-tag.lytd { background: var(--amber-soft); color: var(--amber); }
+    .fin-badge-tag.yoy  { background: var(--green-soft); color: var(--green); }
+
+    .fin-title { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .fin-value { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: 0; margin-top: 2px; }
+    .fin-compare { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .fin-badge {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px; margin-top: 4px;
+    }
+    .fin-badge:empty { display: none; }
+    .fin-badge.up   { background: var(--green-soft); color: var(--green); }
+    .fin-badge.down { background: var(--red-soft);   color: var(--red); }
+    .fin-badge.warn { background: var(--amber-soft);  color: var(--amber); }
+    .fin-badge.neutral { background: #eef3f6; color: #526579; }
+
+    .branch-control-row { display:flex; flex:1 1 450px; align-items:flex-start; gap:20px; flex-wrap:wrap; margin:0; }
+    .branch-filter-wrap { position:relative; flex:0 0 240px; }
+    .branch-control-label { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:6px; }
+    .branch-filter-button { width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; color:var(--ink); border:1px solid var(--line); border-radius:5px; background:#fff; cursor:pointer; font:inherit; font-size:12px; font-weight:700; }
+    .branch-filter-options { position:absolute; top:100%; left:0; z-index:15; width:min(420px,90vw); max-height:280px; overflow:auto; padding:6px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 24px rgba(20,32,48,.18); }
+    .branch-filter-options[hidden], .branch-activity-popover[hidden] { display:none; }
+    .branch-filter-option { display:flex; justify-content:flex-start; align-items:center; gap:10px; padding:9px 10px; text-align:left; line-height:1.4; font-size:12px; cursor:pointer; border-radius:4px; }
+    .branch-filter-option:hover { background:#edf9f3; }
+    .branch-filter-option input[type="checkbox"] { flex:0 0 16px; width:16px; height:16px; min-width:16px; min-height:16px; max-width:16px; margin:0; padding:0; accent-color:#007c59; cursor:pointer; }
+    .branch-filter-option.all { font-weight:700; border-bottom:1px solid var(--line); }
+    .branch-selection { flex:1 1 380px; min-width:0; }
+    .branch-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .branch-chip { display:inline-flex; max-width:100%; overflow-wrap:anywhere; gap:6px; align-items:center; padding:6px 8px; border:1px solid #d4e6de; border-radius:5px; background:#f8fcfa; font-size:11px; font-weight:600; }
+    .branch-chip-name { min-width:0; overflow-wrap:anywhere; }
+    .branch-chip-status { padding:2px 6px; border-radius:10px; color:#00764f; background:#e5f8ed; font-size:10px; }
+    .branch-chip-status.inactive { color:#8c6219; background:#fff4df; }
+    .branch-more { padding:4px; background:transparent; border:0; color:#007c59; text-decoration:underline; font-weight:700; font-size:11px; cursor:pointer; }
+    .kpi-row .kpi-card { overflow:visible; }
+    .kpi-row .kpi-card:has(.branch-activity-popover:not([hidden])) { z-index:20; }
+    .branch-activity-trigger { position:absolute; right:10px; top:10px; width:30px; height:30px; border:1px solid var(--line); border-radius:5px; background:#fff; color:var(--muted); font-size:20px; line-height:1; cursor:pointer; }
+    .branch-activity-popover { position:absolute; z-index:20; right:10px; top:46px; width:min(540px,calc(100vw - 48px)); max-height:360px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:7px; box-shadow:0 10px 28px rgba(20,32,48,.2); padding:14px; }
+    .kpi-row .kpi-card:nth-child(-n+2) .branch-activity-popover { left:10px; right:auto; }
+    .branch-activity-header { display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+    .branch-activity-header button { border:1px solid var(--line); background:#fff; border-radius:5px; width:28px; height:28px; font-size:18px; cursor:pointer; }
+    .branch-activity-period, .branch-activity-help { color:var(--muted); font-size:11px; margin:4px 0 10px; }
+    .branch-activity-columns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .branch-activity-columns section { min-width:0; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+    .branch-activity-column-title { padding:8px; background:#e5f6ed; color:#006b4d; font-size:12px; font-weight:700; }
+    .branch-activity-column-title.inactive { background:#fff4df; color:#8c6219; }
+    .branch-activity-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px; border-top:1px solid #e7edf1; font-size:11px; }
+    .branch-activity-row span { overflow-wrap:anywhere; } .branch-activity-row strong { white-space:nowrap; }
+    .branch-activity-empty { padding:10px; color:var(--muted); font-size:11px; }
+    .branch-scope-note { font-size:11px; color:var(--muted); margin:10px 0; }
+    @media(max-width:600px) { .branch-filter-wrap { flex:1 1 100%; } .branch-activity-columns { grid-template-columns:1fr; } }
+    /* ===== CHARTS ROW ===== */
+    .charts-row { display: grid; grid-template-columns: 2fr 1.15fr; gap: 14px; }
+
+    .chart-panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px 20px 14px; box-shadow: var(--shadow);
+    }
+
+    .charts-row > .chart-panel { display: flex; flex-direction: column; min-width: 0; }
+    .charts-row .chart-footer-row { margin-top: auto; padding-top: 8px; }
+    .chart-axis-layout { display: flex; align-items: stretch; min-width: 0; }
+    .chart-axis-y { flex: 0 0 18px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 600; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .chart-axis-content { flex: 1 1 auto; min-width: 0; }
+    .chart-axis-x { text-align: center; color: var(--muted); font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 600; margin-top: 3px; }
+    .supplier-axis-y { margin-right: 9px; }
+    .supplier-axis-x { min-width: 380px; margin-top: 7px; }
+    .chart-panel-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 8px;
+    }
+    .chart-title-wrap h3 { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .chart-title-wrap p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .chart-title-wrap .reporting-period { display: inline-block; max-width: 100%; padding: 5px 9px; margin-top: 5px; border-left: 3px solid #00815f; border-radius: 3px; background: #e7f7ef; color: #006c4c; font-size: 12px; font-weight: 700; white-space: pre-line; line-height: 1.4; }
+    .supplier-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .supplier-period-info { position: relative; display: inline-flex; }
+    .supplier-period-button { display: inline-grid; place-items: center; width: 15px; height: 15px; padding: 0; border: 1px solid #8497ac; border-radius: 50%; background: #fff; color: #667b94; font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; }
+    .supplier-period-button:focus-visible { outline: 2px solid #007c59; outline-offset: 2px; }
+    .supplier-period-info .reporting-period { display: none; position: absolute; z-index: 8; left: 0; top: 18px; min-width: 190px; margin: 0; border-left: 0; background: #111827; color: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.2); }
+    .supplier-period-info:hover .reporting-period, .supplier-period-info:focus-within .reporting-period { display: block; }
+
+    /* Interactive Pill Switchers */
+    .pill-switcher {
+      display: inline-flex; background: var(--soft); border: 1px solid var(--line);
+      border-radius: 7px; padding: 2px; gap: 2px;
+    }
+    .pill-btn {
+      border: none; background: transparent; padding: 3px 9px; border-radius: 5px;
+      font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+      font-family: inherit; transition: all 120ms;
+    }
+    .pill-btn:hover { color: var(--ink); }
+    .pill-btn.active {
+      background: var(--panel); color: var(--green-dark); font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .spend-chart-wrap { position: relative; width: 100%; height: 215px; margin-top: 6px; }
+    .spend-chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+
+    .chart-footer-row { display: flex; align-items: center; justify-content: flex-start; margin-top: 8px; }
+    .chart-legend { display: flex; gap: 14px; }
+    .legend-item  { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .legend-dot   { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-line  { width: 16px; height: 2px; border-top: 2px dashed #d9e0e8; }
+
+    /* Supplier Bars */
+    .supplier-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .sup-bar-row { cursor: pointer; padding: 2px 0; }
+    .sup-bar-row:hover .sup-bar-fill { filter: brightness(1.1); }
+    .sup-bar-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .sup-bar-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .sup-bar-val  { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .sup-bar-track { height: 7px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .sup-bar-fill  { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* ===== BRANCH TABLE ===== */
+    .branch-panel {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+    }
+
+    .branch-panel-hdr {
+      padding: 13px 18px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #fafbfa;
+    }
+
+    .table-title-area h3 { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .table-title-area p  { font-size: 11px; color: var(--muted); }
+
+    .table-actions { display: flex; align-items: center; gap: 8px; }
+
+    .branch-search-input {
+      height: 31px; border: 1px solid var(--line); border-radius: 6px;
+      padding: 0 10px 0 28px; font-size: 12px; color: var(--ink);
+      background: var(--panel); font-family: inherit; outline: none; width: 210px;
+      transition: border-color 140ms;
+    }
+    .branch-search-input:focus { border-color: var(--green); }
+    .search-input-wrap { position: relative; }
+    .search-input-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--muted); pointer-events: none; }
+
+    .btn-ghost-sm {
+      height: 31px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--panel); font-size: 11px; font-weight: 600; color: var(--muted);
+      cursor: pointer; font-family: inherit; transition: all 120ms;
+    }
+    .btn-ghost-sm:hover { border-color: var(--green); color: var(--green); }
+
+    .branch-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .branch-table th {
+      padding: 9px 16px; text-align: left; font-size: 10.5px; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+      background: var(--soft); border-bottom: 1px solid var(--line);
+      cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .branch-table th:hover { color: var(--ink); }
+
+    .branch-table td { padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .branch-table tbody tr { cursor: pointer; transition: background 120ms; }
+    .branch-table tbody tr:hover { background: #f0fdf4; }
+    .branch-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Interactive Branch Name Cell (No redundant PMR text) */
+    .branch-cell { display: flex; align-items: center; gap: 10px; }
+    .branch-avatar {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg,#10b981,#047857);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    .branch-link-name {
+      font-weight: 700; font-size: 13px; color: #047857; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; transition: color 120ms;
+    }
+    .branch-link-name:hover { color: #065f46; text-decoration: underline; }
+    .branch-link-arrow { font-size: 11px; color: var(--muted); transition: transform 120ms; }
+    tr:hover .branch-link-arrow { transform: translateX(2px); color: var(--green); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    }
+    .badge.active   { background: var(--green-soft); color: var(--green); }
+    .badge.inactive { background: var(--red-soft);   color: var(--red); }
+    .badge.low      { background: var(--amber-soft);  color: var(--amber); }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      padding: 10px 18px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fafbfa; font-size: 12px; color: var(--muted);
+    }
+    .pagination-controls { display: flex; align-items: center; gap: 5px; }
+    .page-btn {
+      min-width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 5px;
+      background: var(--panel); font-size: 11px; font-weight: 600; color: var(--ink);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 7px; font-family: inherit; transition: all 120ms;
+    }
+    .page-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+    .page-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .page-size-select {
+      height: 28px; border: 1px solid var(--line); border-radius: 5px;
+      padding: 0 6px; font-size: 11px; font-weight: 600; color: var(--ink);
+      background: var(--panel); outline: none; margin-left: 6px;
+    }
+
+    /* ===== DRAWER ===== */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 300;
+      animation: fadeIn 0.15s ease;
+    }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: 550px; max-width: 95vw; height: 100vh;
+      background: var(--panel); box-shadow: -8px 0 40px rgba(23,33,47,0.22);
+      z-index: 400; display: flex; flex-direction: column;
+      animation: slideIn 0.2s ease; overflow: hidden;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+    .drawer[hidden], .drawer-overlay[hidden] { display: none; }
+    #branchDrawerList { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .branch-drawer-values { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .drawer-hdr {
+      padding: 18px 22px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8faf9; flex-shrink: 0;
+    }
+    .drawer-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .drawer-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .drawer-close {
+      width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--panel); cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 18px; color: var(--muted); transition: all 120ms;
+    }
+    .drawer-close:hover { color: var(--red); border-color: var(--red); }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .drawer-kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .drawer-kpi { background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; }
+    .drawer-kpi-label { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .drawer-kpi-value { font-size: 18px; font-weight: 800; color: var(--ink); }
+    .drawer-kpi-sub   { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    .drawer-section-title { font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+    .d-sup-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .d-sup-row:last-child { border-bottom: none; }
+    .d-sup-name { font-size: 12px; font-weight: 600; }
+    .d-sup-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .d-sup-bar { height: 100%; background: var(--teal); border-radius: 99px; }
+    .d-sup-val { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 75px; text-align: right; }
+
+    .order-log-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .order-log-tbl th { padding: 7px 9px; text-align: left; font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; background: var(--soft); border-bottom: 1px solid var(--line); }
+    .order-log-tbl td { padding: 8px 9px; border-bottom: 1px solid var(--line); }
+    .order-log-tbl tr:last-child td { border-bottom: none; }
+
+    .status-pill { padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+    .status-pill.sent     { background: var(--green-soft); color: var(--green); }
+    .status-pill.pending  { background: var(--amber-soft); color: var(--amber); }
+    .status-pill.failed   { background: var(--red-soft);   color: var(--red); }
+    .status-pill.received { background: var(--teal-soft);  color: var(--teal); }
+    .status-pill.completed { background: var(--green-soft); color: var(--green); }
+    .status-pill.not-fulfilled { background: var(--red-soft); color: var(--red); }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      margin-top: 10px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .footer-left { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    .footer-brand-badge { font-weight: 700; color: var(--green-dark); }
+    .footer-links { display: flex; align-items: center; gap: 14px; }
+    .footer-links a { color: var(--muted); text-decoration: none; transition: color 120ms; }
+    .footer-links a:hover { color: var(--green); text-decoration: underline; }
+
+    /* Toast */
+    .toast-wrap { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
+    .toast {
+      padding: 10px 16px; background: #1a2535; color: #fff; border-radius: 8px;
+      font-size: 12px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      animation: fadeIn 0.15s ease; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      border-left: 3px solid var(--green);
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .kpi-row { grid-template-columns: repeat(2,1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+      .fin-strip { grid-template-columns: repeat(2,1fr); }
+      .global-search-wrap { max-width: 320px; }
+    }
+    @media (max-width: 720px) {
+      .kpi-row { grid-template-columns: 1fr; }
+      .fin-strip { grid-template-columns: 1fr; }
+      .global-search-wrap { display: none; }
+      .main { padding: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+  </style>
+  <link rel="stylesheet" href="navigation.css" />
+  <link rel="stylesheet" href="Prototype/head-office-design.css" />
+  <style>
+    .topbar:has(.account-menu) { grid-template-columns: auto minmax(0,1fr) auto auto; }
+    .topbar .topbar-right { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .topbar .last-updated-pill { color: #a7f3d0; background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.3); }
+    .topbar .topbar-icon-btn { width: 36px; height: 36px; border-radius: 50%; color: #f3f4f6; border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.08); }
+    .topbar .topbar-icon-btn:hover, .topbar .topbar-icon-btn:focus-visible { color: #d1fae5; background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.42); }
+    .topbar .notif-badge { border-color: #111827; }
+    .dash-header-row { grid-template-columns: minmax(0,1.3fr) minmax(240px,520px) auto; }
+    .dash-heading-wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+    .dash-heading-wrap .subheading { margin: 0; font-size: 16px; color: #526579; }
+    .reporting-period-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .reporting-group { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; background: #f8faf9; }
+    .reporting-group .kpi-card, .reporting-group .branch-panel { box-shadow: 0 3px 12px rgba(23,33,47,.06); }
+    .reporting-helper { color: #667085; font-size: 12px; }
+    .drawer-period { padding: 12px 22px 0; flex-shrink: 0; }
+    .drawer-empty { color: var(--muted); font-size: 12px; padding: 12px 0; }
+    .drawer-kpi { padding: 12px 14px; min-height: 90px; }
+    .drawer-kpi-label { font-size: 12px; letter-spacing: 0; }
+    .drawer-kpi-value { font-size: 21px; line-height: 1.2; }
+    .drawer-kpi-sub { font-size: 12px; }
+    .d-sup-row { gap: 8px; }
+    .d-sup-name { flex: 0 1 115px; overflow-wrap: anywhere; }
+    .d-sup-bar-wrap { min-width: 35px; margin: 0; }
+    .d-sup-val { min-width: 110px; text-align: right; }
+    .drawer-log-scroll { overflow: auto; max-height: 360px; }
+    .order-log-tbl { min-width: 470px; }
+    .kpi-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px; grid-template-rows: auto auto auto auto; align-content: start; column-gap: 9px; padding: 18px 16px; }
+    .kpi-top-meta { display: contents; }
+    .kpi-top-meta > div:not(.kpi-icon-wrap) { grid-column: 2 / 4; grid-row: 1; min-width: 0; min-height: var(--kpi-title-height, 0px); padding-right: 34px; }
+    .kpi-icon-wrap { position: absolute; top: 18px; left: 16px; }
+    .kpi-label { grid-column: 2; grid-row: 1; }
+    .kpi-value { grid-column: 2; grid-row: 2; }
+    .kpi-sub { grid-column: 2; grid-row: 3; }
+    .kpi-delta { grid-column: 2; grid-row: 4; }
+    .kpi-symbol { font-size: 25px; font-weight: 700; line-height: 1; color: var(--green); }
+    .kpi-symbol.percent { color: var(--teal); }
+    .uploaded-kpi-icon { display: block; width: 56px; height: 56px; object-fit: contain; }
+    .supplier-success-icon { width: 86px; height: 86px; max-width: none; object-fit: contain; flex-shrink: 0; }
+    .kpi-icon-wrap.supplier-success { overflow: hidden; }
+    .kpi-row .kpi-card:nth-child(4) .kpi-value { color: #047857; }
+    .kpi-row .kpi-card:nth-child(1) .kpi-delta, .kpi-row .kpi-card:nth-child(4) .kpi-delta { justify-self: start; padding: 2px 7px; border-radius: 99px; }
+    .kpi-row .kpi-card:nth-child(1) .kpi-delta.up, .kpi-row .kpi-card:nth-child(4) .kpi-delta.up { background: var(--green-soft) !important; color: var(--green); }
+    .kpi-row .kpi-card:nth-child(1) .kpi-delta.down, .kpi-row .kpi-card:nth-child(4) .kpi-delta.down { background: var(--red-soft) !important; color: var(--red); }
+    .kpi-row .kpi-card:nth-child(1) .kpi-delta.warn, .kpi-row .kpi-card:nth-child(4) .kpi-delta.warn { background: var(--amber-soft) !important; color: var(--amber); }
+    .kpi-sparkline { position: static; grid-column: 3; grid-row: 1 / 5; justify-self: center; align-self: center; width: min(100%, 64px); height: 30px; overflow: visible; }
+    .fin-strip { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .fin-card.fc-yoy { grid-column: auto; }
+    .chart-tooltip { position: absolute; z-index: 2; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.15); color: var(--ink); font-size: 12px; pointer-events: none; }
+    .charts-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .legend-line { border-color: #667b8f; }
+    .supplier-demo-note { color: var(--muted); font-size: 11px; margin-top: 8px; }
+    #supplierBarsContainer .sup-bar-row { padding: 2px 0; cursor: default; }
+    #supplierBarsContainer .sup-bar-hdr { gap: 12px; align-items: baseline; }
+    #supplierBarsContainer .sup-bar-name { min-width: 0; overflow-wrap: anywhere; }
+    #supplierBarsContainer .sup-bar-val { flex-shrink: 0; text-align: right; white-space: nowrap; }
+    #supplierBarsContainer .sup-bar-track { position: relative; }
+    #supplierBarsContainer .sup-bar-track.signed::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #667085; z-index: 1; }
+    #supplierBarsContainer .sup-bar-fill { position: absolute; top: 0; }
+    .profit-chart-scroll { width: 100%; height: 260px; flex: 0 0 260px; overflow: auto; }
+    .profit-margin-chart { display: block; width: 100%; min-width: 520px; height: 260px; }
+    .profit-margin-chart text { font-family: "Segoe UI", Arial, sans-serif; }
+    .profit-margin-chart .sup-bar-name { font-size: 13px; }
+    .profit-margin-chart .sup-bar-val { font-size: 12px; }
+    .profit-margin-chart .supplier-bar-label { font-size: 11px; font-weight: 700; fill: var(--ink); }
+    .profit-margin-chart .supplier-bar-label[data-label="spend"] { fill: #006c4c; }
+    .profit-margin-chart .profit-amount { fill: #245bb2; }
+    .profit-margin-chart .profit-percentage { fill: #526579; }
+    #supplierBarsContainer { position: relative; height: 260px; overflow-y: auto; }
+    #supplierBarsContainer > .sup-bar-row { flex-shrink: 0; }
+    #supplierBarsContainer.profit-view { flex-direction: row; align-items: stretch; }
+    #supplierBarsContainer.profit-view .profit-chart-scroll { width: auto; min-width: 0; flex: 1 1 auto; }
+    #supplierBarsContainer.profit-view .profit-margin-chart { min-width: 380px; }
+    .profit-insights { flex: 0 0 150px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 8px 0 12px; border-left: 1px solid var(--line); }
+    .profit-insight-label { color: var(--muted); font-size: 11px; line-height: 1.3; }
+    .profit-insight-value { color: var(--green-dark); font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .profit-insight-detail { color: var(--ink); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+    @media(max-width: 550px) { .profit-insights { flex-basis: 120px; padding-left: 8px; } }
+    #supplierBarsContainer .profit-margin-chart .sup-bar-row { cursor: pointer; }
+    .profit-margin-chart .sup-bar-row:hover rect, .profit-margin-chart .sup-bar-row:focus rect { filter: brightness(1.1); }
+    .profit-margin-tooltip { position: absolute; z-index: 5; max-width: 230px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 5px; background: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.15); color: var(--ink); font-size: 12px; line-height: 1.5; white-space: pre-line; pointer-events: none; }
+    @media(max-width:1100px) { .fin-strip { grid-template-columns: repeat(2,minmax(0,1fr)); } .charts-row { grid-template-columns: 1fr; } }
+    @media(max-width:720px) { .fin-strip { grid-template-columns: 1fr; } }
+    .segmented-control { display: inline-flex; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+    .segmented-button { min-height: 32px; padding: 0 16px; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .segmented-button:last-child { border-right: 0; }
+    .segmented-button:hover:not(.active) { background: var(--green-soft); }
+    .segmented-button.active { background: var(--green); color: #fff; }
+    .dashboard-demo-note { color: #667085; font-size: 12px; }
+    .financial-branch-scope { margin-left: 10px; font-size: 11px; font-weight: 600; color: #526579; }
+    .fin-compare, .fin-explanation { display: none; }
+    .fin-card.fc-yoy { overflow: visible; }
+    .yoy-value-info { position: relative; width: fit-content; outline-offset: 3px; }
+    .yoy-value-tooltip { display: none; position: absolute; left: 0; top: calc(100% + 5px); z-index: 10; width: max-content; max-width: 260px; padding: 7px 10px; border-radius: 4px; background: #111827; color: #fff; box-shadow: 0 5px 15px rgba(23,33,47,.2); font: 600 12px/1.4 "Segoe UI", Arial, sans-serif; }
+    .yoy-value-info:hover .yoy-value-tooltip, .yoy-value-info:focus-within .yoy-value-tooltip { display: block; }
+    .fin-explanation { margin: 4px 0; font-size: 11px; line-height: 1.35; color: #526579; }
+    @media (max-width: 1450px) {
+      .topbar:has(.account-menu) { grid-template-columns: auto minmax(0,1fr) auto; }
+      .topbar .topbar-right { grid-column: 2; grid-row: 2; justify-self: end; padding-bottom: 8px; }
+      .topbar .account-menu { grid-column: 3; grid-row: 1; }
+      .dash-header-row { grid-template-columns: 1fr auto; }
+      .dash-header-row .global-search-wrap { grid-column: 1 / -1; grid-row: 2; max-width: 520px; }
+    }
+    @media (max-width: 720px) {
+      .topbar .topbar-right { width: 100%; justify-content: flex-start; }
+      .topbar .notif-dropdown { left: 0; right: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== TOPBAR ===== -->
+    <header class="topbar">
+      <a class="brand" href="Dashboard.html" aria-label="CASCADE home">
+        <img class="brand-logo" src="logo.png" alt="CASCADE Plus" />
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a class="active" href="Dashboard.html" aria-current="page">Dashboard</a>
+        <a href="index.html">Order Pad</a>
+        <a href="history.html">Order History</a>
+        <a href="report.html">Reports</a>
+        <a href="help.html">Help</a>
+        <div class="nav-more">
+          <button class="more-toggle" type="button" aria-haspopup="true" aria-expanded="false">More</button>
+          <div class="more-menu" role="menu">
+            <a href="pending.html" role="menuitem">Pending Order</a>
+            <a href="outofstock.html" role="menuitem">Out Of Stock</a>
+            <a href="settings.html" role="menuitem">Settings</a>
+          </div>
+        </div>
+      </nav>
+      <div class="account-menu">
+        <button class="profile-button" type="button" aria-haspopup="true" aria-expanded="false">HI, Head</button>
+        <div class="account-dropdown" role="menu">
+          <button class="account-menu-item" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 11.5 12 4l9 7.5"></path>
+              <path d="M5.5 10.5V20h13v-9.5"></path>
+              <path d="M9.5 17h5"></path>
+              <path d="M9 14h2"></path>
+              <path d="M13 14h2"></path>
+            </svg>
+            Reset Password
+          </button>
+          <span class="account-menu-separator" aria-hidden="true"></span>
+          <button class="account-menu-item" type="button" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="7.5" cy="16.5" r="3"></circle>
+              <path d="m10 14 7.5-7.5"></path>
+              <path d="m15.5 8.5 2 2"></path>
+              <path d="m18 6 2 2"></path>
+            </svg>
+            Log Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main">
+
+  <!-- Header Row -->
+  <div class="dash-header-row">
+    <div class="dash-heading-wrap">
+      <h1>Dashboard</h1><p class="subheading">Welcome back! Here's your business overview.</p>
+    </div>
+    <div class="dash-header-actions">
+      <button class="btn-ghost-sm" onclick="exportDashboardPdf()">Export PDF</button>
+    </div>
+  </div>
+
+  <section class="reporting-group" aria-label="Dashboard reporting and charts">
+  <div class="reporting-period-bar">
+    <div><div class="branch-control-label">Reporting period</div><div class="segmented-control" role="group" aria-label="Dashboard reporting period">
+      <button type="button" class="segmented-button active" data-dashboard-period="daily" aria-pressed="true">Daily</button><button type="button" class="segmented-button" data-dashboard-period="weekly" aria-pressed="false">Weekly</button><button type="button" class="segmented-button" data-dashboard-period="monthly" aria-pressed="false">Monthly</button>
+    </div></div>
+  <div class="branch-control-row">
+    <div class="branch-filter-wrap" id="branchFilterWrap">
+      <div class="branch-control-label">Branch filter</div>
+      <button type="button" class="branch-filter-button" id="branchFilterButton" aria-expanded="false" aria-controls="branchFilterOptions"><span id="branchFilterText">All branches</span><span aria-hidden="true">▾</span></button>
+      <div class="branch-filter-options" id="branchFilterOptions" hidden></div>
+    </div>
+    <div class="branch-selection"><div class="branch-control-label">Selected branches</div><div class="branch-chips" id="branchChips"></div></div>
+  </div>
+  </div>
+  <!-- KPI CARDS (Today's Key Metrics) -->
+  <div class="kpi-row">
+
+    <!-- KPI 1: Group Savings Today -->
+    <div class="kpi-card c-green">
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="savings" aria-label="Show Group Savings by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
+      <div class="kpi-top-meta">
+        <div><span class="kpi-label">Group Savings</span></div>
+        <div class="kpi-icon-wrap green">
+          <img class="uploaded-kpi-icon" src="icon/group-savings-icon.svg" alt="" />
+        </div>
+      </div>
+      <div class="kpi-value">£1,240</div>
+      <div class="kpi-sub">Captured across 11 active branches</div>
+      <div class="kpi-delta up">&#9650; +11.4% vs yesterday</div>
+    </div>
+
+    <!-- KPI 2: Orders Today -->
+    <div class="kpi-card c-teal">
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="orders" aria-label="Show Orders Placed by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
+      <div class="kpi-top-meta">
+        <div><span class="kpi-label">Orders Placed</span></div>
+        <div class="kpi-icon-wrap teal">
+          <img class="uploaded-kpi-icon" src="icon/orders-placed-icon.svg" alt="" />
+        </div>
+      </div>
+      <div class="kpi-value">284</div>
+      <div class="kpi-sub">18 Processing &bull; 4 Flagged / Incomplete</div>
+      <div class="kpi-delta warn">&#9650; 4 need branch action</div>
+    </div>
+
+    <!-- KPI 3: Active Branches -->
+    <div class="kpi-card c-amber branch-activity-card">
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="activity" aria-label="Show branch status" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
+      <div class="kpi-top-meta">
+        <div><span class="kpi-label">Branch Status</span></div>
+        <div class="kpi-icon-wrap amber">
+          <img class="uploaded-kpi-icon" src="icon/branches-with-orders-icon.svg" alt="" />
+        </div>
+      </div>
+      <div class="kpi-value">11 <span style="font-size:15px;font-weight:600;color:var(--muted)">/ 13 Active</span></div>
+      <div class="kpi-sub">2 branches have zero order activity today</div>
+      <div class="kpi-delta warn">&#9888; 2 branches inactive</div>
+    </div>
+
+    <!-- KPI 4: Supplier Order Success Rate -->
+    <div class="kpi-card c-teal">
+      <button type="button" class="branch-activity-trigger" data-breakdown-trigger="success" aria-label="Show Supplier Order Success Rate by branch" aria-expanded="false" aria-controls="branchDetailsDrawer" aria-haspopup="dialog">⋯</button>
+      <div class="kpi-top-meta">
+        <div><span class="kpi-label">Supplier Order Success Rate</span></div>
+        <div class="kpi-icon-wrap teal supplier-success">
+          <img class="supplier-success-icon" src="icon/Mint%20Send%20and%20Check%20Icon.png" alt="" />
+        </div>
+      </div>
+      <div class="kpi-value">97.2%</div>
+      <div class="kpi-sub">Direct order transmissions across 8 suppliers</div>
+      <div class="kpi-delta up">&#9650; +0.5% vs yesterday</div>
+    </div>
+
+  </div>
+
+
+  <!-- CHARTS ROW WITH IN-CARD LOCAL FILTERS -->
+  <div class="charts-row">
+
+    <!-- Spend Trend Chart (With Daily / Weekly / Monthly Switcher) -->
+    <div class="chart-panel">
+      <div class="chart-panel-hdr">
+        <div class="chart-title-wrap">
+          <h3 id="trendChartTitle">Group Spend &amp; Profit Trend</h3>
+          <p id="trendChartSub" class="reporting-period" style="display:none" aria-hidden="true"></p>
+        </div>
+
+      </div>
+
+      <div class="chart-axis-layout">
+        <div class="chart-axis-y">Amount (£)</div>
+        <div class="chart-axis-content">
+          <div class="spend-chart-wrap">
+            <div class="chart-tooltip" id="spendTooltip" hidden></div>
+            <svg viewBox="0 0 700 190" preserveAspectRatio="none" id="spendTrendSvg">
+              <!-- Rendered dynamically by switchSpendFilter() -->
+            </svg>
+          </div>
+          <div class="chart-axis-x" id="trendXAxisLabel">Time</div>
+        </div>
+      </div>
+
+      <div class="chart-footer-row">
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#047857"></div><span id="legendCurr">Spend</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#427ed5"></div><span id="legendPrev">Profit</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supplier Spend Split (With MTD vs YTD Switcher) -->
+    <div class="chart-panel">
+      <div class="chart-panel-hdr">
+        <div class="chart-title-wrap supplier-title-wrap">
+          <h3 id="supplierCardTitle">Supplier Spend &amp; Profit Margin</h3>
+          <span class="supplier-period-info"><button type="button" class="supplier-period-button" aria-label="Supplier chart reporting period" aria-describedby="supplierCardSub">i</button><span id="supplierCardSub" class="reporting-period" role="tooltip"></span></span>
+        </div>
+
+      </div>
+
+      <div class="chart-axis-layout">
+        <div class="chart-axis-y supplier-axis-y">Supplier</div>
+        <div class="chart-axis-content">
+          <div class="supplier-bars" id="supplierBarsContainer">
+            <!-- Injected dynamically by JS -->
+          </div>
+        </div>
+      </div>
+      <div class="chart-footer-row">
+        <div class="chart-legend" aria-label="Supplier chart legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#047857"></div><span>Spend</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#427ed5"></div><span>Profit</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  </section>
+  <!-- FINANCIAL OVERVIEW STRIP -->
+  <div class="fin-section-wrap">
+    <div class="fin-hdr">
+      <div class="fin-hdr-title">
+        <span>Financial Overview</span><span class="financial-branch-scope">All branches · purchasing spend and order line items</span>
+      </div>
+    </div>
+    <div class="fin-strip">
+
+      <!-- MTD Card with "Across 13 branches" -->
+      <div class="fin-card">
+        <div class="fin-card-top">
+          <span class="fin-badge-tag mtd">Month to Date (MTD)</span>
+          <span class="fin-title">October 2026</span>
+        </div>
+        <div class="fin-value">£84,620</div><p class="fin-explanation">Purchasing spend</p>
+        <div class="fin-compare">From 13 branches</div>
+        <div class="fin-badge up">&#9650; +6.2% vs Sep 2026 (£79,680)</div>
+      </div>
+
+      <div class="fin-card fc-ytd">
+        <div class="fin-card-top">
+          <span class="fin-badge-tag ytd">Year to Date (YTD)</span>
+          <span class="fin-title">Jan – Nov 2026</span>
+        </div>
+        <div class="fin-value">£842,400</div><p class="fin-explanation">Purchasing spend</p>
+        <div class="fin-compare"></div>
+        <div class="fin-badge up">&#9650; +8.4% vs last year</div>
+      </div>
+
+      <div class="fin-card fc-lytd">
+        <div class="fin-card-top">
+          <span class="fin-badge-tag lytd">Last Year to Date (LYTD)</span>
+          <span class="fin-title">Jan – Nov 2025</span>
+        </div>
+        <div class="fin-value">£777,300</div><p class="fin-explanation">Purchasing spend</p>
+        <div class="fin-compare">Full Year 2025 spend: £852,300</div>
+        <div class="fin-badge warn">&#8212; Baseline last year</div>
+      </div>
+
+      <div class="fin-card fc-yoy">
+        <div class="fin-card-top">
+          <span class="fin-badge-tag yoy">Year-over-Year Line Item Growth (YoY)</span>
+          <span class="fin-title">2026 vs 2025</span>
+        </div>
+        <div class="yoy-value-info" tabindex="0" aria-describedby="yoyValueTooltip"><div class="fin-value">+8.4%</div><span class="yoy-value-tooltip" id="yoyValueTooltip" role="tooltip"></span></div><p class="fin-explanation" hidden></p>
+        <div class="fin-compare">+12,450 line items ordered vs 2025</div>
+        <div class="fin-badge up">&#9650; Dispensing volume increase</div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+<div class="drawer-overlay" id="branchDrawerOverlay" hidden></div>
+<aside class="drawer" id="branchDetailsDrawer" role="dialog" aria-modal="true" aria-labelledby="branchDrawerTitle" hidden>
+  <div class="drawer-hdr"><div><div class="drawer-title" id="branchDrawerTitle">Branch Activity</div><div class="drawer-sub" id="branchDrawerPeriod"></div></div><button class="drawer-close" id="branchDrawerClose" type="button" aria-label="Close branch activity">×</button></div>
+  <div class="drawer-body"><p class="branch-activity-help" id="branchDrawerHelp"></p><div id="branchDrawerList"></div></div>
+</aside>
+
+<footer class="site-footer">&copy; 2019-2026 Cascade Plus. All rights reserved. Powered by LuxshTech.</footer>
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="account-menu.js"></script>
+<script src="head-office-excel-data.js"></script>
+<script src="group-trend-data.js"></script>
+<script src="head-office-demo-branches.js"></script>
+<script>
+  // Company names and account IDs are taken from the supplied workbook.
+  const branches = window.CASCADE_EXCEL_ORDERS.clients.map(([name, account], i) => ({
+    id: 'b' + i, name, account, initials: name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase(),
+    pmr: '', orders: 0, spend: 0, topSupplier: '—', txRate: null, status: 'no-records', suppliers: [], orders_log: []
+  }));
+  /* ====== State Management ====== */
+  let currentFilteredList = [...branches];
+  let currentPage = 1;
+  let pageSize = 5;
+  let sortField = 'spend';
+  let sortDirection = -1;
+
+  /* ====== Table Rendering with Pagination ====== */
+  function renderTable() {
+    const tbody = document.getElementById('branchTbody');
+    if (!tbody) return;
+    const total = currentFilteredList.length;
+
+    // Calculate pagination slice
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = Math.min(startIndex + pageSize, total);
+    const pageItems = currentFilteredList.slice(startIndex, endIndex);
+
+    if (pageItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">No matching branches found</td></tr>`;
+    } else {
+      tbody.innerHTML = pageItems.map(b => {
+        const statusBadge = b.status === 'active'
+          ? `<span class="badge active">&#9679; Orders recorded</span>`
+          : `<span class="badge inactive">No records</span>`;
+        const spendStr = b.spend >= 0 ? `£${b.spend.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '<span style="color:var(--muted)">—</span>';
+        const txStr = b.txRate !== null
+          ? `<span style="font-weight:700;color:var(--green)">${b.txRate}%</span>`
+          : `<span style="color:var(--muted)">—</span>`;
+
+        return `<tr onclick="openDrawer('${b.id}')">
+          <td>
+            <div class="branch-cell">
+              <div class="branch-avatar">${b.initials}</div>
+              <a href="javascript:void(0)" class="branch-link-name" onclick="event.stopPropagation();openDrawer('${b.id}')" title="Click to inspect ${b.name}">
+                ${b.name}
+                <span class="branch-link-arrow">&#8250;</span>
+              </a>
+            </div>
+          </td>
+          <td style="font-weight:700">${b.orders}</td>
+          <td style="font-weight:700;color:var(--ink)">${spendStr}</td>
+          <td style="font-size:12px;font-weight:600;color:var(--ink);">${b.topSupplier}</td>
+          <td>${txStr}</td>
+          <td>${statusBadge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Update pagination controls
+    updatePaginationControls(startIndex, endIndex, total);
+  }
+
+  function updatePaginationControls(start, end, total) {
+    const pageInfo = document.getElementById('pageInfoText');
+    const totalPages = Math.ceil(total / pageSize) || 1;
+    if (total === 0) {
+      pageInfo.textContent = 'Showing 0 of 0 branches';
+    } else {
+      pageInfo.textContent = `Showing ${start + 1} to ${end} of ${total} branches`;
+    }
+
+    const container = document.getElementById('paginationButtons');
+    let btns = '';
+
+    btns += `<button class="page-btn" onclick="goToPage(1)" ${currentPage===1?'disabled':''}>&laquo;</button>`;
+    btns += `<button class="page-btn" onclick="goToPage(${currentPage-1})" ${currentPage===1?'disabled':''}>&lsaquo; Prev</button>`;
+
+    for (let p = 1; p <= totalPages; p++) {
+      btns += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goToPage(${p})">${p}</button>`;
+    }
+
+    btns += `<button class="page-btn" onclick="goToPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next &rsaquo;</button>`;
+    btns += `<button class="page-btn" onclick="goToPage(${totalPages})" ${currentPage===totalPages?'disabled':''}>&raquo;</button>`;
+
+    container.innerHTML = btns;
+  }
+
+  function goToPage(p) {
+    currentPage = p;
+    renderTable();
+  }
+
+  function changePageSize(val) {
+    pageSize = parseInt(val, 10);
+    currentPage = 1;
+    renderTable();
+  }
+
+  function filterBranchTable(q) {
+    const term = q.trim().toLowerCase();
+    currentFilteredList = branches.filter(b =>
+      b.name.toLowerCase().includes(term) ||
+      b.topSupplier.toLowerCase().includes(term)
+    );
+    currentPage = 1;
+    renderTable();
+  }
+
+  function sortTable(key) {
+    if (sortField === key) {
+      sortDirection *= -1;
+    } else {
+      sortField = key;
+      sortDirection = (key === 'name') ? 1 : -1;
+    }
+
+    currentFilteredList.sort((a, b) => {
+      if (a[key] == null || b[key] == null) return a[key] == null ? (b[key] == null ? 0 : 1) : -1;
+      if (typeof a[key] === 'number') return (a[key] - b[key]) * sortDirection;
+      return a[key].localeCompare(b[key]) * sortDirection;
+    });
+    renderTable();
+  }
+
+  /* ====== Global Search Implementation ====== */
+  function handleGlobalSearch(q) {
+    const term = q.trim().toLowerCase();
+    const dropdown = document.getElementById('searchResultsDropdown');
+    const resultsContainer = document.getElementById('searchBranchResults');
+    const supplierContainer = document.getElementById('searchSupplierResults');
+    supplierContainer.replaceChildren();
+    window.CASCADE_EXCEL_ORDERS.suppliers.filter(name => !term || name.toLowerCase().includes(term)).forEach(name => {
+      const item = document.createElement('div'); item.className = 'search-result-item';
+      const main = document.createElement('div'); main.className = 'search-item-main'; main.textContent = name;
+      const badge = document.createElement('span'); badge.className = 'search-item-badge'; badge.textContent = 'Supplier';
+      item.append(main, badge); item.addEventListener('click', () => selectSearchItem('Supplier: ' + name)); supplierContainer.appendChild(item);
+    });
+
+    if (term.length === 0) {
+      dropdown.hidden = false;
+      renderSearchBranches(branches.slice(0, 4));
+      return;
+    }
+
+    const matched = branches.filter(b => b.name.toLowerCase().includes(term) || b.pmr.toLowerCase().includes(term));
+    renderSearchBranches(matched);
+    dropdown.hidden = false;
+  }
+
+  function renderSearchBranches(list) {
+    const container = document.getElementById('searchBranchResults');
+    if (list.length === 0) {
+      container.innerHTML = `<div style="padding:8px 14px;font-size:11px;color:var(--muted)">No pharmacy branches found</div>`;
+      return;
+    }
+    container.innerHTML = list.map(b => `
+      <div class="search-result-item" onclick="selectBranchFromSearch('${b.id}')">
+        <div class="search-item-main">
+          <span style="color:var(--green)">&#127978;</span>
+          <span>${b.name}</span>
+        </div>
+        <span class="search-item-badge">Pharmacy</span>
+      </div>
+    `).join('');
+  }
+
+  function showSearchResults() {
+    handleGlobalSearch(document.getElementById('globalSearchInput').value);
+  }
+
+  function selectBranchFromSearch(id) {
+    document.getElementById('searchResultsDropdown').hidden = true;
+    openDrawer(id);
+  }
+
+  function selectSearchItem(label) {
+    document.getElementById('searchResultsDropdown').hidden = true;
+    showToast(label + ' selected');
+  }
+
+  /* ====== Spend Chart Filters (Daily / Weekly / Monthly) ====== */
+  const chartDatasets = {
+    daily: {
+      title: 'Group Spend Trend — Daily (October 2026)',
+      sub: 'Comparing daily purchasing volume against prior month',
+      currLabel: 'October 2026 (Daily)',
+      prevLabel: 'September 2026 (Daily)',
+      svg: `
+        <line x1="0" y1="35" x2="700" y2="35" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="75" x2="700" y2="75" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="115" x2="700" y2="115" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="155" x2="700" y2="155" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="185" x2="700" y2="185" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="4" y="32" font-size="9.5" fill="#667085">£8k</text>
+        <text x="4" y="72" font-size="9.5" fill="#667085">£6k</text>
+        <text x="4" y="112" font-size="9.5" fill="#667085">£4k</text>
+        <text x="4" y="152" font-size="9.5" fill="#667085">£2k</text>
+        <polyline points="30,135 80,125 130,130 180,118 230,122 280,112 330,126 380,115 430,118 480,108 530,112 580,102 630,108 670,104"
+          fill="none" stroke="#d9e0e8" stroke-width="2" stroke-dasharray="5,3"/>
+        <polygon points="30,185 30,115 80,105 130,95 180,85 230,100 280,90 330,80 380,72 430,85 480,75 530,68 580,78 630,62 670,72 670,185"
+          fill="rgba(4,120,87,0.08)"/>
+        <polyline points="30,115 80,105 130,95 180,85 230,100 280,90 330,80 380,72 430,85 480,75 530,68 580,78 630,62 670,72"
+          fill="none" stroke="#047857" stroke-width="2.5"/>
+        <circle cx="480" cy="75" r="3.5" fill="#047857" stroke="white" stroke-width="1.8"/>
+        <circle cx="630" cy="62" r="4.5" fill="#047857" stroke="white" stroke-width="2"/>
+        <rect x="555" y="22" width="112" height="46" rx="6" fill="white" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="565" y="38" font-size="9" fill="#667085" font-weight="600">29 Oct (Today)</text>
+        <text x="565" y="52" font-size="12" fill="#047857" font-weight="800">£3,280</text>
+        <text x="565" y="62" font-size="8.5" fill="#b7791f">&#9650; +8.2% vs Sep</text>
+        <text x="30"  y="198" font-size="9" fill="#667085" text-anchor="middle">Day 1</text>
+        <text x="180" y="198" font-size="9" fill="#667085" text-anchor="middle">Day 8</text>
+        <text x="330" y="198" font-size="9" fill="#667085" text-anchor="middle">Day 15</text>
+        <text x="480" y="198" font-size="9" fill="#667085" text-anchor="middle">Day 22</text>
+        <text x="670" y="198" font-size="9" fill="#667085" text-anchor="middle">Day 29</text>
+      `
+    },
+    weekly: {
+      title: 'Group Spend Trend — Weekly (Last 8 Weeks)',
+      sub: 'Aggregated Monday–Sunday drop expenditure across group',
+      currLabel: 'Current 8-Week Run',
+      prevLabel: 'Prior 8-Week Average',
+      svg: `
+        <line x1="0" y1="35" x2="700" y2="35" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="85" x2="700" y2="85" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="135" x2="700" y2="135" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="185" x2="700" y2="185" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="4" y="32" font-size="9.5" fill="#667085">£25k</text>
+        <text x="4" y="82" font-size="9.5" fill="#667085">£20k</text>
+        <text x="4" y="132" font-size="9.5" fill="#667085">£15k</text>
+        <polyline points="40,110 120,115 210,105 300,95 390,100 480,90 570,85 660,80"
+          fill="none" stroke="#d9e0e8" stroke-width="2" stroke-dasharray="5,3"/>
+        <polygon points="40,185 40,95 120,90 210,80 300,75 390,70 480,60 570,65 660,52 660,185"
+          fill="rgba(4,120,87,0.08)"/>
+        <polyline points="40,95 120,90 210,80 300,75 390,70 480,60 570,65 660,52"
+          fill="none" stroke="#047857" stroke-width="2.8"/>
+        <circle cx="660" cy="52" r="4.5" fill="#047857" stroke="white" stroke-width="2"/>
+        <rect x="560" y="18" width="120" height="44" rx="6" fill="white" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="570" y="33" font-size="9" fill="#667085" font-weight="600">Current Week 43</text>
+        <text x="570" y="47" font-size="12" fill="#047857" font-weight="800">£21,840</text>
+        <text x="570" y="56" font-size="8.5" fill="#047857">&#9650; +5.8% weekly avg</text>
+        <text x="40"  y="198" font-size="9" fill="#667085" text-anchor="middle">Wk 36</text>
+        <text x="210" y="198" font-size="9" fill="#667085" text-anchor="middle">Wk 38</text>
+        <text x="390" y="198" font-size="9" fill="#667085" text-anchor="middle">Wk 40</text>
+        <text x="570" y="198" font-size="9" fill="#667085" text-anchor="middle">Wk 42</text>
+        <text x="660" y="198" font-size="9" fill="#667085" text-anchor="middle">Wk 43</text>
+      `
+    },
+    monthly: {
+      title: 'Group Spend Trend — Monthly (Jan–Oct 2026 YTD)',
+      sub: 'Cumulative monthly spend run-rate vs FY2025 actuals',
+      currLabel: 'FY2026 Monthly Actuals',
+      prevLabel: 'FY2025 Last Year',
+      svg: `
+        <line x1="0" y1="35" x2="700" y2="35" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="85" x2="700" y2="85" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="135" x2="700" y2="135" stroke="#d9e0e8" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="185" x2="700" y2="185" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="4" y="32" font-size="9.5" fill="#667085">£100k</text>
+        <text x="4" y="82" font-size="9.5" fill="#667085">£80k</text>
+        <text x="4" y="132" font-size="9.5" fill="#667085">£60k</text>
+        <polyline points="40,110 100,105 170,112 240,100 310,95 380,98 450,92 520,88 590,85 660,82"
+          fill="none" stroke="#d9e0e8" stroke-width="2" stroke-dasharray="5,3"/>
+        <polygon points="40,185 40,95 100,90 170,88 240,82 310,80 380,78 450,75 520,72 590,70 660,66 660,185"
+          fill="rgba(4,120,87,0.08)"/>
+        <polyline points="40,95 100,90 170,88 240,82 310,80 380,78 450,75 520,72 590,70 660,66"
+          fill="none" stroke="#047857" stroke-width="2.8"/>
+        <circle cx="660" cy="66" r="4.5" fill="#047857" stroke="white" stroke-width="2"/>
+        <rect x="560" y="24" width="120" height="44" rx="6" fill="white" stroke="#d9e0e8" stroke-width="1"/>
+        <text x="570" y="38" font-size="9" fill="#667085" font-weight="600">October (MTD)</text>
+        <text x="570" y="52" font-size="12" fill="#047857" font-weight="800">£84,620</text>
+        <text x="570" y="61" font-size="8.5" fill="#047857">&#9650; +8.4% YoY</text>
+        <text x="40"  y="198" font-size="9" fill="#667085" text-anchor="middle">Jan</text>
+        <text x="170" y="198" font-size="9" fill="#667085" text-anchor="middle">Mar</text>
+        <text x="310" y="198" font-size="9" fill="#667085" text-anchor="middle">May</text>
+        <text x="450" y="198" font-size="9" fill="#667085" text-anchor="middle">Jul</text>
+        <text x="590" y="198" font-size="9" fill="#667085" text-anchor="middle">Sep</text>
+        <text x="660" y="198" font-size="9" fill="#667085" text-anchor="middle">Oct</text>
+      `
+    }
+  };
+
+  function switchSpendFilter(type) {
+    document.querySelectorAll('.pill-switcher button').forEach(b => {
+      if (b.id === 'btnDaily' || b.id === 'btnWeekly' || b.id === 'btnMonthly') b.classList.remove('active');
+    });
+
+    if (type === 'daily') document.getElementById('btnDaily').classList.add('active');
+    if (type === 'weekly') document.getElementById('btnWeekly').classList.add('active');
+    if (type === 'monthly') document.getElementById('btnMonthly').classList.add('active');
+
+    const d = chartDatasets[type];
+    document.getElementById('trendChartTitle').textContent = d.title;
+    document.getElementById('trendChartSub').textContent = d.sub;
+    document.getElementById('legendCurr').textContent = d.currLabel;
+    document.getElementById('legendPrev').textContent = d.prevLabel;
+    document.getElementById('spendTrendSvg').innerHTML = d.svg;
+    showToast(`Spend trend switched to ${type.toUpperCase()}`);
+  }
+
+  /* ====== Drawer Detail ====== */
+  function openDrawer(id) {
+    const branch = branches.find(item => item.id === id);
+    if (!branch) return;
+    document.getElementById('drawerBranchName').textContent = branch.name;
+    document.getElementById('drawer').hidden = false;
+    document.getElementById('drawerOverlay').hidden = false;
+  }
+  function closeDrawer() {
+    document.getElementById('drawer').hidden = true;
+    document.getElementById('drawerOverlay').hidden = true;
+  }
+
+  function showToast(msg) {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    t.onclick = () => t.remove();
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  /* ====== Initialize on Load ====== */
+
+
+  renderTable();
+</script>
+<script src="head-office-period.js"></script>
+</body>
+</html>

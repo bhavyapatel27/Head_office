@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-label="Branches with Orders">
+  <title>Branches with Orders</title>
+  <circle cx="32" cy="32" r="30.5" fill="#FBEED5"/>
+  <path d="M15 29 L32 14 L49 29 V50 H15 Z" fill="#FFFFFF" stroke="none"/><path d="M12 32 L32 14 L52 32 M16 29 V48 Q16 51 19 51 H45 Q48 51 48 48 V29 M27 51 V38 Q27 36 29 36 H35 Q37 36 37 38 V51" fill="none" stroke="#B46E0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
